@@ -28,6 +28,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 
 import org.apache.kylin.common.exception.KylinException;
+import org.apache.kylin.rest.annotation.ApiVersion;
 import org.apache.kylin.rest.request.AsyncQuerySQLRequest;
 import org.apache.kylin.rest.request.AsyncQuerySQLRequestV2;
 import org.apache.kylin.rest.response.AsyncQueryResponse;
@@ -48,7 +49,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.annotations.ApiOperation;
 
 @RestController
-@RequestMapping(value = "/api", produces = { HTTP_VND_APACHE_KYLIN_V2_JSON })
+@RequestMapping(value = "/api/v2", produces = { HTTP_VND_APACHE_KYLIN_V2_JSON })
+@ApiVersion(version = "2", deprecated = false, description = "Async Query API v2")
 public class NAsyncQueryControllerV2 extends NBasicController {
 
     @Autowired

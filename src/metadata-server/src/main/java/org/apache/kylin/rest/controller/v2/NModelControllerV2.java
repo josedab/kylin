@@ -29,6 +29,7 @@ import org.apache.kylin.common.exception.KylinException;
 import org.apache.kylin.guava30.shaded.common.collect.Lists;
 import org.apache.kylin.guava30.shaded.common.collect.Maps;
 import org.apache.kylin.metadata.model.NDataModel;
+import org.apache.kylin.rest.annotation.ApiVersion;
 import org.apache.kylin.rest.controller.NBasicController;
 import org.apache.kylin.rest.response.EnvelopeResponse;
 import org.apache.kylin.rest.service.ModelService;
@@ -44,7 +45,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import io.swagger.annotations.ApiOperation;
 
 @Controller
-@RequestMapping(value = "/api/models")
+@RequestMapping(value = "/api/v2/models")
+@ApiVersion(version = "2", deprecated = false, description = "Model API v2")
 public class NModelControllerV2 extends NBasicController {
 
     @Autowired

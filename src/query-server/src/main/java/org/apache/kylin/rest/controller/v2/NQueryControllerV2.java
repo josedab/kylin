@@ -26,6 +26,7 @@ import javax.validation.Valid;
 import org.apache.kylin.common.debug.BackdoorToggles;
 import org.apache.kylin.common.exception.KylinException;
 import org.apache.kylin.guava30.shaded.common.collect.Maps;
+import org.apache.kylin.rest.annotation.ApiVersion;
 import org.apache.kylin.rest.controller.NBasicController;
 import org.apache.kylin.rest.request.PrepareSqlRequest;
 import org.apache.kylin.rest.response.EnvelopeResponse;
@@ -43,7 +44,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.annotations.ApiOperation;
 
 @RestController
-@RequestMapping(value = "/api/query")
+@RequestMapping(value = "/api/v2/query")
+@ApiVersion(version = "2", deprecated = false, description = "Query API v2")
 public class NQueryControllerV2 extends NBasicController {
 
     @Autowired
