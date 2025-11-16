@@ -1,0 +1,157 @@
+---
+# Prometheus Alerting Rules for Apache Kylin
+# These rules define alerts for monitoring Kylin query performance and system health
+
+groups:
+  - name: kylin_query_alerts
+    interval: 30s
+    rules:
+      # Alert when query latency is high
+      - alert: HighQueryLatency
+        expr: kylin_query_duration{quantile="0.95"} > 5000
+        for: 5m
+        labels:
+          severity: warning
+          component: query
+        annotations:
+          summary: "High query latency detected"
+          description: "95th percentile query latency is {{ $value }}ms, which exceeds the 5000ms threshold"
+
+      # Alert when query latency is critically high
+      - alert: CriticalQueryLatency
+        expr: kylin_query_duration{quantile="0.99"} > 10000
+        for: 2m
+        labels:
+          severity: critical
+          component: query
+        annotations:
+          summary: "Critical query latency detected"
+          description: "99th percentile query latency is {{ $value }}ms, which exceeds the 10000ms threshold"
+
+      # Alert when cache hit rate is low
+      - alert: LowCacheHitRate
+        expr: |
+          (
+            rate(kylin_cache_hits[5m]) /
+            (rate(kylin_cache_hits[5m]) + rate(kylin_cache_misses[5m]))
+          ) < 0.3
+        for: 10m
+        labels:
+          severity: warning
+          component: cache
+        annotations:
+          summary: "Low cache hit rate detected"
+          description: "Cache hit rate is {{ $value | humanizePercentage }}, which is below 30%"
+
+      # Alert when there are too many concurrent queries
+      - alert: HighActiveQueries
+        expr: kylin_query_active > 50
+        for: 2m
+        labels:
+          severity: critical
+          component: query
+        annotations:
+          summary: "Too many concurrent queries"
+          description: "{{ $value }} queries are currently executing, exceeding the threshold of 50"
+
+      # Alert when query error rate is high
+      - alert: HighQueryErrorRate
+        expr: rate(kylin_query_errors[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+          component: query
+        annotations:
+          summary: "High query error rate detected"
+          description: "Query error rate is {{ $value }} errors/sec over the last 5 minutes"
+
+      # Alert when query error rate is critically high
+      - alert: CriticalQueryErrorRate
+        expr: rate(kylin_query_errors[5m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+          component: query
+        annotations:
+          summary: "Critical query error rate detected"
+          description: "Query error rate is {{ $value }} errors/sec, which is critically high"
+
+      # Alert when no queries have been executed recently (potential issue)
+      - alert: NoQueriesExecuted
+        expr: rate(kylin_query_total[10m]) == 0
+        for: 15m
+        labels:
+          severity: warning
+          component: query
+        annotations:
+          summary: "No queries executed recently"
+          description: "No queries have been executed in the last 15 minutes. This may indicate a problem."
+
+  - name: kylin_system_alerts
+    interval: 60s
+    rules:
+      # Alert when index storage is growing rapidly
+      - alert: RapidIndexStorageGrowth
+        expr: |
+          (
+            (kylin_index_storage_bytes - kylin_index_storage_bytes offset 1h) /
+            kylin_index_storage_bytes offset 1h
+          ) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+          component: storage
+        annotations:
+          summary: "Rapid index storage growth detected"
+          description: "Index storage for project {{ $labels.project }} has grown by {{ $value | humanizePercentage }} in the last hour"
+
+      # Alert when segment count is very high
+      - alert: HighSegmentCount
+        expr: kylin_segment_total > 1000
+        for: 10m
+        labels:
+          severity: warning
+          component: storage
+        annotations:
+          summary: "High segment count detected"
+          description: "Project {{ $labels.project }} has {{ $value }} segments of type {{ $labels.type }}"
+
+  - name: kylin_performance_alerts
+    interval: 30s
+    rules:
+      # Alert when query throughput drops significantly
+      - alert: LowQueryThroughput
+        expr: |
+          (
+            rate(kylin_query_total[5m]) <
+            (rate(kylin_query_total[5m] offset 1h) * 0.5)
+          ) and rate(kylin_query_total[5m] offset 1h) > 1
+        for: 10m
+        labels:
+          severity: warning
+          component: query
+        annotations:
+          summary: "Query throughput has dropped significantly"
+          description: "Current query rate is {{ $value }} queries/sec, which is less than 50% of the rate 1 hour ago"
+
+      # Alert when bytes scanned per query is very high
+      - alert: HighBytesScannedPerQuery
+        expr: kylin_query_scan_bytes{quantile="0.95"} > 10737418240
+        for: 5m
+        labels:
+          severity: warning
+          component: query
+        annotations:
+          summary: "High bytes scanned per query"
+          description: "95th percentile bytes scanned is {{ $value | humanize1024 }}B (>10GB), indicating inefficient queries"
+
+      # Alert when result set sizes are very large
+      - alert: LargeResultSets
+        expr: kylin_query_result_size{quantile="0.95"} > 100000
+        for: 10m
+        labels:
+          severity: info
+          component: query
+        annotations:
+          summary: "Large result sets detected"
+          description: "95th percentile result size is {{ $value }} rows, which may impact performance"

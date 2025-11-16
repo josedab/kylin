@@ -1,0 +1,274 @@
+{
+  "dashboard": {
+    "title": "Kylin Query Performance",
+    "tags": ["kylin", "query", "performance"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 1,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Query Rate (queries/sec)",
+        "type": "graph",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "rate(kylin_query_total[5m])",
+            "legendFormat": "Total Query Rate",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(kylin_query_total{project=\"$project\"}[5m])",
+            "legendFormat": "{{project}} Query Rate",
+            "refId": "B"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "ops",
+            "label": "Queries/sec"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Query Duration (p50, p95, p99)",
+        "type": "graph",
+        "gridPos": {
+          "x": 12,
+          "y": 0,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "kylin_query_duration{quantile=\"0.5\"}",
+            "legendFormat": "p50",
+            "refId": "A"
+          },
+          {
+            "expr": "kylin_query_duration{quantile=\"0.95\"}",
+            "legendFormat": "p95",
+            "refId": "B"
+          },
+          {
+            "expr": "kylin_query_duration{quantile=\"0.99\"}",
+            "legendFormat": "p99",
+            "refId": "C"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "ms",
+            "label": "Duration (ms)"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Cache Hit Rate",
+        "type": "graph",
+        "gridPos": {
+          "x": 0,
+          "y": 8,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "rate(kylin_cache_hits[5m]) / (rate(kylin_cache_hits[5m]) + rate(kylin_cache_misses[5m]))",
+            "legendFormat": "Cache Hit Rate",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "percentunit",
+            "label": "Hit Rate",
+            "max": 1,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Active Queries",
+        "type": "graph",
+        "gridPos": {
+          "x": 12,
+          "y": 8,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "kylin_query_active",
+            "legendFormat": "Active Queries",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "short",
+            "label": "Count"
+          }
+        ],
+        "alert": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [50],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": ["A", "5m", "now"]
+              },
+              "reducer": {
+                "type": "avg"
+              },
+              "type": "query"
+            }
+          ],
+          "name": "High Active Queries Alert"
+        }
+      },
+      {
+        "id": 5,
+        "title": "Query Result Size Distribution",
+        "type": "graph",
+        "gridPos": {
+          "x": 0,
+          "y": 16,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "kylin_query_result_size{quantile=\"0.5\"}",
+            "legendFormat": "p50 Result Size",
+            "refId": "A"
+          },
+          {
+            "expr": "kylin_query_result_size{quantile=\"0.95\"}",
+            "legendFormat": "p95 Result Size",
+            "refId": "B"
+          },
+          {
+            "expr": "kylin_query_result_size{quantile=\"0.99\"}",
+            "legendFormat": "p99 Result Size",
+            "refId": "C"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "short",
+            "label": "Row Count"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Query Errors",
+        "type": "graph",
+        "gridPos": {
+          "x": 12,
+          "y": 16,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "rate(kylin_query_errors[5m])",
+            "legendFormat": "Error Rate",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(kylin_query_errors{error_type!=\"\"}[5m])",
+            "legendFormat": "{{error_type}}",
+            "refId": "B"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "ops",
+            "label": "Errors/sec"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Index Storage",
+        "type": "graph",
+        "gridPos": {
+          "x": 0,
+          "y": 24,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "kylin_index_storage_bytes",
+            "legendFormat": "{{project}} Storage",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "bytes",
+            "label": "Storage Size"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Segment Count",
+        "type": "graph",
+        "gridPos": {
+          "x": 12,
+          "y": 24,
+          "w": 12,
+          "h": 8
+        },
+        "targets": [
+          {
+            "expr": "kylin_segment_total",
+            "legendFormat": "{{project}} - {{type}}",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "short",
+            "label": "Segment Count"
+          }
+        ]
+      }
+    ],
+    "templating": {
+      "list": [
+        {
+          "name": "project",
+          "type": "query",
+          "datasource": "Prometheus",
+          "query": "label_values(kylin_query_total, project)",
+          "refresh": 1,
+          "multi": false,
+          "includeAll": true
+        }
+      ]
+    },
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    }
+  }
+}
