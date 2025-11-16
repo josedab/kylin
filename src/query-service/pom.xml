@@ -189,6 +189,13 @@
             <groupId>org.apache.spark</groupId>
             <artifactId>spark-catalyst_2.12</artifactId>
         </dependency>
+
+        <!-- ML Libraries for Adaptive Index Selection -->
+        <dependency>
+            <groupId>ml.dmlc</groupId>
+            <artifactId>xgboost4j</artifactId>
+            <version>1.7.6</version>
+        </dependency>
     </dependencies>
 
 </project>

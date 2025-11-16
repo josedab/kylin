@@ -44,6 +44,17 @@
             <groupId>org.apache.kylin</groupId>
             <artifactId>kylin-streaming</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.apache.kylin</groupId>
+            <artifactId>kylin-query-service</artifactId>
+        </dependency>
+
+        <!-- ML Libraries for Model Training -->
+        <dependency>
+            <groupId>ml.dmlc</groupId>
+            <artifactId>xgboost4j</artifactId>
+            <version>1.7.6</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.security</groupId>
